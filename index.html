@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Theme Switcher UI</title>
+    <style>
+      :root {
+        --bg-light: #f9f9f9;
+        --text-light: #222;
+        --bg-dark: #181818;
+        --text-dark: #f1f1f1;
+        --accent: #4f46e5;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        background: var(--bg-light);
+        color: var(--text-light);
+        overflow-x: hidden;
+        position: relative;
+      }
+
+      .container {
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+      }
+
+      .theme-toggle {
+        position: relative;
+        width: 60px;
+        height: 30px;
+        background: var(--accent);
+        border-radius: 30px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 5px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      }
+
+      .circle {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: white;
+        transition: all 0.3s ease;
+      }
+
+      /* Dark/Light Mode Base */
+      body.dark {
+        background: var(--bg-dark);
+        color: var(--text-dark);
+      }
+      body.dark .circle {
+        transform: translateX(39px);
+      }
+      body.light {
+        background: var(--bg-light);
+        color: var(--text-light);
+      }
+      body.light .circle {
+        transform: translateX(0px);
+      }
+
+      /* ANIMATION EFFECT */
+      .theme-transition {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        background: inherit;
+        z-index: 9999;
+        clip-path: circle(0% at 100% 0%); /* Start at top-right */
+        animation: reveal 0.6s ease forwards;
+      }
+
+      @keyframes reveal {
+        to {
+          clip-path: circle(150% at 100% 0%); /* Expand full screen */
+        }
+      }
+
+      h1 {
+        margin-bottom: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Theme Switcher UI</h1>
+      <div class="theme-toggle">
+        <div class="circle"></div>
+      </div>
+    </div>
+
+    <script>
+      const toggleBtn = document.querySelector(".theme-toggle");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+      const applyTheme = (theme) => {
+        document.body.classList.remove("light", "dark");
+        document.body.classList.add(theme);
+      };
+
+      const getSavedTheme = () => localStorage.getItem("theme");
+
+      const setTheme = (theme) => {
+        // Create transition layer
+        const transition = document.createElement("div");
+        transition.className = "theme-transition";
+        document.body.appendChild(transition);
+
+        // Delay theme apply until animation plays
+        setTimeout(() => {
+          applyTheme(theme);
+          localStorage.setItem("theme", theme);
+          transition.remove();
+        }, 300); // sync with CSS
+      };
+
+      const initTheme = () => {
+        const savedTheme = getSavedTheme();
+        if (savedTheme) {
+          applyTheme(savedTheme);
+        } else {
+          applyTheme(prefersDark.matches ? "dark" : "light");
+        }
+      };
+
+      prefersDark.addEventListener("change", () => {
+        if (!getSavedTheme()) {
+          applyTheme(prefersDark.matches ? "dark" : "light");
+        }
+      });
+
+      toggleBtn.addEventListener("click", () => {
+        const current = document.body.classList.contains("dark")
+          ? "dark"
+          : "light";
+        setTheme(current === "dark" ? "light" : "dark");
+      });
+
+      initTheme();
+    </script>
+  </body>
+</html>
